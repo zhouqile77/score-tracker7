@@ -1,0 +1,11 @@
+{
+  "name": "score-tracker",
+  "version": "1.0.0",
+  "description": "锄大D计分器 - 支持Place场两两互结计算",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}

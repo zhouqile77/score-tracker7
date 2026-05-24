@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锄大D计分器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 { font-size: 1.3rem; font-weight: 700; }
+        .header-actions { display: flex; gap: 8px; }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: rgba(255,255,255,0.15); }
+        .btn-ghost { background: transparent; color: var(--text-light); }
+        .btn-ghost:hover { background: var(--border); color: var(--text); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        .btn-lg { padding: 12px 32px; font-size: 1rem; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        .container { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Settings bar */
+        .settings-bar {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .setting-item { display: flex; flex-direction: column; gap: 4px; }
+        .setting-item label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .setting-item select,
+        .setting-item input[type="number"] {
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: inherit;
+            min-width: 80px;
+        }
+        .setting-item select:focus,
+        .setting-item input[type="number"]:focus {
+            border-color: var(--primary);
+        }
+
+        .settings-spacer { flex: 1; }
+
+        /* Score Table Input */
+        .score-table-input {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .score-table-input .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .score-table-input h3 { font-size: 1rem; color: var(--primary); }
+
+        .table-wrapper { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px; }
+
+        table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 0.9rem; }
+
+        thead th {
+            background: var(--primary); color: white;
+            padding: 12px 10px; text-align: center; font-weight: 600;
+            position: sticky; top: 0; white-space: nowrap;
+            min-width: 80px;
+        }
+        thead th:first-child {
+            border-radius: var(--radius) 0 0 0;
+            text-align: left;
+            padding-left: 16px;
+            min-width: 100px;
+        }
+        thead th:last-child { border-radius: 0 var(--radius) 0 0; }
+
+        tbody td {
+            padding: 8px 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody td:first-child {
+            text-align: left;
+            font-weight: 600;
+            padding-left: 16px;
+            background: #f8fafc;
+        }
+        tbody tr:hover td { background: #f0f9ff; }
+        tbody tr:hover td:first-child { background: #e0f2fe; }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .score-input-cell {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .score-input-cell:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Player name input in table */
+        .name-input-cell {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: transparent;
+            text-align: left;
+        }
+        .name-input-cell:hover { border-color: var(--border); }
+        .name-input-cell:focus {
+            border-color: var(--primary);
+            outline: none;
+            background: white;
+        }
+
+        /* Score Cards */
+        .score-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+        .score-card {
+            background: var(--card); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 20px; text-align: center;
+            transition: transform 0.2s;
+        }
+        .score-card:hover { transform: translateY(-2px); }
+
+        .score-card .player-name {
+            font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;
+            color: var(--text-light);
+        }
+
+        .score-card .score-value {
+            font-size: 1.8rem; font-weight: 800;
+        }
+
+        .score-card .score-value.positive { color: var(--success); }
+        .score-card .score-value.negative { color: var(--danger); }
+        .score-card .score-value.zero { color: var(--text-light); }
+
+        /* Rule badge */
+        .rule-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: #fef3c7; color: #d97706; border-radius: 6px;
+            padding: 2px 8px; font-size: 0.75rem; font-weight: 600;
+        }
+
+        /* Action buttons row */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* History */
+        .history-page { display: none; }
+
+        .history-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px; background: var(--card);
+            border-radius: 10px; box-shadow: var(--shadow);
+            margin-bottom: 10px; transition: transform 0.2s;
+        }
+        .history-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .history-info h4 { font-size: 1rem; margin-bottom: 4px; }
+        .history-info p { font-size: 0.8rem; color: var(--text-light); }
+        .history-actions { display: flex; gap: 6px; }
+
+        .empty-state { text-align: center; padding: 48px 24px; color: var(--text-light); }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center;
+            z-index: 200; padding: 16px;
+        }
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: var(--card); border-radius: 16px; padding: 32px;
+            max-width: 400px; width: 100%; box-shadow: var(--shadow-lg); text-align: center;
+        }
+        .modal h3 { margin-bottom: 12px; font-size: 1.2rem; }
+        .modal p { color: var(--text-light); margin-bottom: 24px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+        /* Toast */
+        .toast-container {
+            position: fixed; top: 80px; right: 16px; z-index: 300;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .toast {
+            background: var(--card); border-radius: 10px; box-shadow: var(--shadow-lg);
+            padding: 12px 20px; font-size: 0.9rem; font-weight: 500;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+            border-left: 4px solid var(--success);
+        }
+        .toast.error { border-left-color: var(--danger); }
+
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { transform: translateX(100%); opacity: 0; } }
+
+        @media (max-width: 640px) {
+            .container { padding: 16px 12px; }
+            .settings-bar { flex-direction: column; align-items: stretch; }
+            .settings-spacer { display: none; }
+            .setting-item select,
+            .setting-item input[type="number"] { width: 100%; }
+            .score-cards { grid-template-columns: 1fr 1fr; }
+            .action-buttons { flex-wrap: wrap; }
+            .action-buttons .btn { flex: 1; justify-content: center; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+        <h3 id="modalTitle">确认操作</h3>
+        <p id="modalMessage">确定要执行此操作吗？</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-danger" id="modalConfirmBtn">确认</button>
+        </div>
+    </div>
+</div>
+
+<header class="header">
+    <h1>🃏 锄大D计分器</h1>
+    <div class="header-actions">
+        <button class="btn btn-outline btn-sm" id="btnHistory" onclick="showHistory()">📋 历史记录</button>
+    </div>
+</header>
+
+<!-- Main Page -->
+<div class="main-page" id="mainPage">
+    <div class="container">
+
+        <!-- Settings Bar -->
+        <div class="settings-bar">
+            <div class="setting-item">
+                <label>参与人数</label>
+                <select id="playerCountSelect" onchange="onPlayerCountChange()">
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>底分</label>
+                <input type="number" id="baseScoreInput" value="10" min="0.1" max="100" step="0.1" onchange="onBaseScoreChange()" style="width:90px;">
+            </div>
+            <div class="settings-spacer"></div>
+            <div class="setting-item">
+                <label>&nbsp;</label>
+                <div class="action-buttons">
+                    <button class="btn btn-warning btn-sm" onclick="clearAll()">🗑 一键清除</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Table Input -->
+        <div class="score-table-input">
+            <div class="table-header">
+                <h3>📊 输入剩余手牌数</h3>
+                <span class="rule-badge">Place场 · 两两互结</span>
+            </div>
+            <div class="table-wrapper">
+                <table id="scoreInputTable">
+                    <thead id="scoreTableHead"></thead>
+                    <tbody id="scoreTableBody"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-success btn-block" onclick="calculateAll()">🧮 计算结算</button>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="score-cards" id="scoreCards"></div>
+    </div>
+</div>
+
+<!-- History Page -->
+<div class="history-page" id="historyPage">
+    <div class="container">
+        <div class="card">
+            <div class="card-title">📋 历史记录</div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== State ====================
+let playerCount = 4;
+let baseScore = 10;
+let players = ['玩家1', '玩家2', '玩家3', '玩家4'];
+let calculationResults = null;
+
+// ==================== Place场核心算法 ====================
+function calculateSettlement(cardsLeft, baseScore) {
+    const n = cardsLeft.length;
+    const netResults = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+            const diff = cardsLeft[j] - cardsLeft[i];
+            const amount = diff * baseScore;
+            netResults[i] += amount;
+            netResults[j] -= amount;
+        }
+    }
+    return netResults;
+}
+
+// ==================== Init ====================
+function init() {
+    renderPlayerCountSelect();
+    renderScoreTable();
+    loadAutoSave();
+}
+
+function renderPlayerCountSelect() {
+    const select = document.getElementById('playerCountSelect');
+    select.innerHTML = '';
+    for (let i = 2; i <= 10; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i + ' 人';
+        if (i === playerCount) opt.selected = true;
+        select.appendChild(opt);
+    }
+}
+
+// ==================== Settings Change Handlers ====================
+function onPlayerCountChange() {
+    const newCount = parseInt(document.getElementById('playerCountSelect').value);
+    if (newCount === playerCount) return;
+
+    // 保存当前玩家名称
+    const oldPlayers = [...players];
+
+    playerCount = newCount;
+
+    // 调整玩家列表
+    if (newCount > oldPlayers.length) {
+        // 增加玩家
+        for (let i = oldPlayers.length; i < newCount; i++) {
+            players.push('玩家' + (i + 1));
+        }
+    } else {
+        // 减少玩家
+        players = players.slice(0, newCount);
+    }
+
+    calculationResults = null;
+    renderScoreTable();
+    renderScoreCards();
+}
+
+function onBaseScoreChange() {
+    let val = parseFloat(document.getElementById('baseScoreInput').value);
+    if (isNaN(val) || val < 0.1) val = 0.1;
+    if (val > 100) val = 100;
+    baseScore = val;
+    document.getElementById('baseScoreInput').value = baseScore;
+
+    // 如果已有计算结果，重新计算
+    if (calculationResults) {
+        calculateAll();
+    }
+}
+
+// ==================== Score Table ====================
+function renderScoreTable() {
+    const thead = document.getElementById('scoreTableHead');
+    const tbody = document.getElementById('scoreTableBody');
+
+    thead.innerHTML = '<tr><th>玩家</th><th>剩余手牌数</th></tr>';
+
+    let bodyHtml = '';
+    players.forEach((name, i) => {
+        bodyHtml += `<tr>`;
+        bodyHtml += `<td><input type="text" class="name-input-cell" id="playerName_${i}" value="${name}" onchange="onPlayerNameChange()" maxlength="10"></td>`;
+        bodyHtml += `<td><input type="number" class="score-input-cell" id="score_${i}_0" placeholder="0" min="0" step="1"></td>`;
+        bodyHtml += `</tr>`;
+    });
+    tbody.innerHTML = bodyHtml;
+}
+
+function onPlayerNameChange() {
+    players = [];
+    for (let i = 0; i < playerCount; i++) {
+        const input = document.getElementById(`playerName_${i}`);
+        const name = input ? input.value.trim() || ('玩家' + (i + 1)) : ('玩家' + (i + 1));
+        players.push(name);
+    }
+}
+
+// ==================== Clear ====================
+function clearAll() {
+    showConfirm('一键清除', '确定要清空所有输入和结果吗？', () => {
+        calculationResults = null;
+        renderScoreTable();
+        renderScoreCards();
+        showToast('已清除');
+    });
+}
+
+// ==================== Calculate ====================
+function calculateAll() {
+    // 先更新玩家名称
+    onPlayerNameChange();
+
+    const allCardsLeft = [];
+    for (let i = 0; i < playerCount; i++) {
+        const input = document.getElementById(`score_${i}_0`);
+        const val = input ? parseInt(input.value) || 0 : 0;
+        allCardsLeft.push([val]);
+    }
+
+    const totals = calculateSettlement(
+        allCardsLeft.map(arr => arr[0]),
+        baseScore
+    );
+    calculationResults = { allScores: allCardsLeft, totals };
+
+    renderScoreCards(totals);
+    saveToHistory();
+    showToast('结算完成！');
+}
+
+// ==================== Score Cards ====================
+function renderScoreCards(totals) {
+    const container = document.getElementById('scoreCards');
+    if (!totals) { container.innerHTML = ''; return; }
+
+    container.innerHTML = players.map((name, i) => {
+        const total = totals[i];
+        const cls = total > 0 ? 'positive' : (total < 0 ? 'negative' : 'zero');
+        const sign = total > 0 ? '+' : '';
+        return `
+            <div class="score-card">
+                <div class="player-name">${name}</div>
+                <div class="score-value ${cls}">${sign}${total}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ==================== History ====================
+function showHistory() {
+    document.getElementById('mainPage').style.display = 'none';
+    document.getElementById('historyPage').style.display = 'block';
+    document.getElementById('btnHistory').style.display = 'none';
+    renderHistory();
+}
+
+function backToMain() {
+    document.getElementById('mainPage').style.display = 'block';
+    document.getElementById('historyPage').style.display = 'none';
+    document.getElementById('btnHistory').style.display = '';
+}
+
+function renderHistory() {
+    const container = document.getElementById('historyList');
+    const history = getHistory();
+
+    if (history.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>暂无历史记录</p></div>`;
+        return;
+    }
+
+    container.innerHTML = history.map((game, idx) => {
+        const date = new Date(game.createdAt);
+        const dateStr = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+        const playersStr = game.players.join('、');
+        const cardsStr = game.cardsLeft ? game.cardsLeft.join(', ') : '-';
+        return `
+            <div class="history-item">
+                <div class="history-info">
+                    <h4>${playersStr}</h4>
+                    <p>${dateStr} · 底分${game.baseScore} · 手牌[${cardsStr}]</p>
+                </div>
+                <div class="history-actions">
+                    <button class="btn btn-primary btn-sm" onclick="loadGame(${idx})">加载</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteGame(${idx})">删除</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function loadGame(idx) {
+    const history = getHistory();
+    if (idx >= 0 && idx < history.length) {
+        const game = history[idx];
+        playerCount = game.playerCount;
+        baseScore = game.baseScore;
+        players = [...game.players];
+
+        document.getElementById('playerCountSelect').value = playerCount;
+        document.getElementById('baseScoreInput').value = baseScore;
+
+        renderScoreTable();
+
+        // 恢复手牌数
+        if (game.cardsLeft) {
+            game.cardsLeft.forEach((val, i) => {
+                const input = document.getElementById(`score_${i}_0`);
+                if (input) input.value = val;
+            });
+        }
+
+        // 恢复计算结果
+        if (game.totals) {
+            calculationResults = { allScores: game.cardsLeft.map(v => [v]), totals: game.totals };
+            renderScoreCards(game.totals);
+        } else {
+            calculationResults = null;
+            renderScoreCards();
+        }
+
+        backToMain();
+        showToast('已加载历史记录');
+    }
+}
+
+function deleteGame(idx) {
+    showConfirm('删除记录', '确定要删除这条历史记录吗？', () => {
+        const history = getHistory();
+        history.splice(idx, 1);
+        localStorage.setItem('scoreHistory', JSON.stringify(history));
+        renderHistory();
+        showToast('已删除');
+    });
+}
+
+function getHistory() {
+    try { return JSON.parse(localStorage.getItem('scoreHistory') || '[]'); }
+    catch { return []; }
+}
+
+function saveToHistory() {
+    if (!calculationResults) return;
+    onPlayerNameChange();
+
+    const cardsLeft = [];
+    for (let i = 0; i < playerCount; i++) {
+        const input = document.getElementById(`score_${i}_0`);
+        cardsLeft.push(input ? (parseInt(input.value) || 0) : 0);
+    }
+
+    const record = {
+        playerCount,
+        baseScore,
+        players: [...players],
+        cardsLeft,
+        totals: [...calculationResults.totals],
+        createdAt: new Date().toISOString(),
+        id: Date.now().toString()
+    };
+
+    const history = getHistory();
+    history.unshift(record);
+    if (history.length > 50) history.length = 50;
+    localStorage.setItem('scoreHistory', JSON.stringify(history));
+}
+
+// ==================== Auto Save ====================
+function saveAutoSave() {
+    onPlayerNameChange();
+    const cardsLeft = [];
+    for (let i = 0; i < playerCount; i++) {
+        const input = document.getElementById(`score_${i}_0`);
+        cardsLeft.push(input ? (parseInt(input.value) || 0) : 0);
+    }
+    localStorage.setItem('scoreAutoSave', JSON.stringify({
+        playerCount, baseScore, players: [...players], cardsLeft,
+        totals: calculationResults ? [...calculationResults.totals] : null
+    }));
+}
+
+function loadAutoSave() {
+    try {
+        const saved = localStorage.getItem('scoreAutoSave');
+        if (saved) {
+            const data = JSON.parse(saved);
+            if (data && data.players && data.players.length > 0) {
+                playerCount = data.playerCount || 4;
+                baseScore = data.baseScore || 10;
+                players = data.players;
+
+                document.getElementById('playerCountSelect').value = playerCount;
+                document.getElementById('baseScoreInput').value = baseScore;
+
+                renderScoreTable();
+
+                if (data.cardsLeft) {
+                    data.cardsLeft.forEach((val, i) => {
+                        const input = document.getElementById(`score_${i}_0`);
+                        if (input) input.value = val;
+                    });
+                }
+
+                if (data.totals) {
+                    calculationResults = { totals: data.totals };
+                    renderScoreCards(data.totals);
+                }
+            }
+        }
+    } catch {}
+}
+
+// ==================== UI Helpers ====================
+function showToast(msg, isError = false) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (isError ? ' error' : '');
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+let modalCallback = null;
+
+function showConfirm(title, message, callback) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMessage').textContent = message;
+    document.getElementById('confirmModal').classList.add('show');
+    modalCallback = callback;
+    document.getElementById('modalConfirmBtn').onclick = () => {
+        closeModal();
+        if (modalCallback) modalCallback();
+    };
+}
+
+function closeModal() {
+    document.getElementById('confirmModal').classList.remove('show');
+    modalCallback = null;
+}
+
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// ==================== Start ====================
+init();
+</script>
+</body>
+</html>
